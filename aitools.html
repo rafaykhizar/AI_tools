@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Tools</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: #f8f9fa;
+            padding: 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .nav-btn {
+            padding: 18px 30px;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-btn:hover {
+            background-color: #e9ecef;
+            color: #4a00e0;
+        }
+        
+        .nav-btn.active {
+            color: #4a00e0;
+            background-color: white;
+        }
+        
+        .nav-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+        }
+        
+        .tool-container {
+            display: none;
+            padding: 40px;
+            min-height: 500px;
+        }
+        
+        .tool-container.active {
+            display: block;
+        }
+        
+        .tool-title {
+            font-size: 2rem;
+            color: #4a00e0;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .upload-area {
+            border: 3px dashed #8e2de2;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            background-color: #f8f9ff;
+        }
+        
+        .upload-area:hover {
+            background-color: #f0f2ff;
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            color: #8e2de2;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #555;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(78, 0, 224, 0.3);
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(78, 0, 224, 0.4);
+        }
+        
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .preview-box {
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+        }
+        
+        .preview-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #4a00e0;
+            font-weight: 600;
+        }
+        
+        .preview-img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .text-output {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 200px;
+            text-align: left;
+            white-space: pre-wrap;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .action-btn {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 4px 15px rgba(78, 0, 224, 0.3);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(78, 0, 224, 0.4);
+        }
+        
+        .slider-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .slider-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .slider {
+            width: 80%;
+            height: 10px;
+            -webkit-appearance: none;
+            background: #e0e0e0;
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #4a00e0;
+            cursor: pointer;
+        }
+        
+        .quality-value {
+            font-weight: 600;
+            color: #4a00e0;
+            margin-left: 10px;
+        }
+        
+        .result-info {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 600;
+            color: #4a00e0;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9rem;
+            border-top: 1px solid #e0e0e0;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .preview-container {
+                flex-direction: column;
+            }
+            
+            .nav-btn {
+                padding: 15px 20px;
+                font-size: 1rem;
+            }
+            
+            .tool-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Image Tools</h1>
+            <p class="tagline">Powerful image processing tools at your fingertips</p>
+        </header>
+        
+        <nav>
+            <button class="nav-btn active" data-tool="compressor">Image Compressor</button>
+            <button class="nav-btn" data-tool="background-remover">Background Remover</button>
+            <button class="nav-btn" data-tool="text-extractor">Text Extractor</button>
+        </nav>
+        
+        <!-- Image Compressor Tool -->
+        <div id="compressor" class="tool-container active">
+            <h2 class="tool-title">Image Compressor</h2>
+            <p style="text-align: center; margin-bottom: 20px; color: #666;">Reduce image file size without noticeable quality loss</p>
+            
+            <div class="upload-area" id="compressor-upload">
+                <div class="upload-icon">📁</div>
+                <p class="upload-text">Drag & drop your image here or click to browse</p>
+                <input type="file" id="compressor-input" class="file-input" accept="image/*">
+                <button class="upload-btn" onclick="document.getElementById('compressor-input').click()">Select Image</button>
+            </div>
+            
+            <div class="slider-container">
+                <label class="slider-label">Compression Quality: <span id="quality-value" class="quality-value">80%</span></label>
+                <input type="range" min="10" max="100" value="80" class="slider" id="quality-slider">
+            </div>
+            
+            <div class="preview-container" id="compressor-preview" style="display: none;">
+                <div class="preview-box">
+                    <h3 class="preview-title">Original Image</h3>
+                    <img id="compressor-original" class="preview-img" src="" alt="Original">
+                    <p id="original-size" class="result-info"></p>
+                </div>
+                <div class="preview-box">
+                    <h3 class="preview-title">Compressed Image</h3>
+                    <img id="compressor-result" class="preview-img" src="" alt="Compressed">
+                    <p id="compressed-size" class="result-info"></p>
+                </div>
+            </div>
+            
+            <button class="action-btn" id="compress-btn" style="display: none;">Compress Image</button>
+            <button class="action-btn" id="download-compressed" style="display: none;">Download Compressed Image</button>
+        </div>
+        
+        <!-- Background Remover Tool -->
+        <div id="background-remover" class="tool-container">
+            <h2 class="tool-title">Background Remover</h2>
+            <p style="text-align: center; margin-bottom: 20px; color: #666;">Remove image background with AI precision</p>
+            
+            <div class="upload-area" id="bg-remover-upload">
+                <div class="upload-icon">🖼️</div>
+                <p class="upload-text">Drag & drop your image here or click to browse</p>
+                <input type="file" id="bg-remover-input" class="file-input" accept="image/*">
+                <button class="upload-btn" onclick="document.getElementById('bg-remover-input').click()">Select Image</button>
+            </div>
+            
+            <div class="preview-container" id="bg-remover-preview" style="display: none;">
+                <div class="preview-box">
+                    <h3 class="preview-title">Original Image</h3>
+                    <img id="bg-remover-original" class="preview-img" src="" alt="Original">
+                </div>
+                <div class="preview-box">
+                    <h3 class="preview-title">Background Removed</h3>
+                    <img id="bg-remover-result" class="preview-img" src="" alt="Background Removed">
+                </div>
+            </div>
+            
+            <button class="action-btn" id="remove-bg-btn" style="display: none;">Remove Background</button>
+            <button class="action-btn" id="download-bg-removed" style="display: none;">Download Result</button>
+        </div>
+        
+        <!-- Text Extractor Tool -->
+        <div id="text-extractor" class="tool-container">
+            <h2 class="tool-title">Text Extractor</h2>
+            <p style="text-align: center; margin-bottom: 20px; color: #666;">Extract text from images using OCR technology</p>
+            
+            <div class="upload-area" id="text-extractor-upload">
+                <div class="upload-icon">🔤</div>
+                <p class="upload-text">Drag & drop your image here or click to browse</p>
+                <input type="file" id="text-extractor-input" class="file-input" accept="image/*">
+                <button class="upload-btn" onclick="document.getElementById('text-extractor-input').click()">Select Image</button>
+            </div>
+            
+            <div class="preview-container" id="text-extractor-preview" style="display: none;">
+                <div class="preview-box">
+                    <h3 class="preview-title">Uploaded Image</h3>
+                    <img id="text-extractor-original" class="preview-img" src="" alt="Original">
+                </div>
+                <div class="preview-box">
+                    <h3 class="preview-title">Extracted Text</h3>
+                    <div class="text-output" id="extracted-text">The extracted text will appear here...</div>
+                </div>
+            </div>
+            
+            <button class="action-btn" id="extract-text-btn" style="display: none;">Extract Text</button>
+            <button class="action-btn" id="copy-text-btn" style="display: none;">Copy Text</button>
+        </div>
+        
+        <footer>
+            <p>AI Image Tools &copy; 2023 | All rights reserved</p>
+        </footer>
+    </div>
+
+    <script>
+        // Navigation between tools
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const toolContainers = document.querySelectorAll('.tool-container');
+        
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const toolId = button.getAttribute('data-tool');
+                
+                // Update active button
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                // Show selected tool
+                toolContainers.forEach(container => {
+                    container.classList.remove('active');
+                    if (container.id === toolId) {
+                        container.classList.add('active');
+                    }
+                });
+            });
+        });
+        
+        // Image Compressor Logic
+        const compressorInput = document.getElementById('compressor-input');
+        const compressorOriginal = document.getElementById('compressor-original');
+        const compressorResult = document.getElementById('compressor-result');
+        const compressBtn = document.getElementById('compress-btn');
+        const downloadCompressed = document.getElementById('download-compressed');
+        const qualitySlider = document.getElementById('quality-slider');
+        const qualityValue = document.getElementById('quality-value');
+        const originalSize = document.getElementById('original-size');
+        const compressedSize = document.getElementById('compressed-size');
+        
+        let originalFile = null;
+        
+        compressorInput.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                originalFile = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    compressorOriginal.src = e.target.result;
+                    document.getElementById('compressor-preview').style.display = 'flex';
+                    compressBtn.style.display = 'block';
+                    downloadCompressed.style.display = 'none';
+                    
+                    // Show original file size
+                    const sizeInKB = (originalFile.size / 1024).toFixed(2);
+                    originalSize.textContent = `Size: ${sizeInKB} KB`;
+                    compressedSize.textContent = 'Size: -- KB';
+                };
+                
+                reader.readAsDataURL(originalFile);
+            }
+        });
+        
+        qualitySlider.addEventListener('input', function() {
+            qualityValue.textContent = `${this.value}%`;
+        });
+        
+        compressBtn.addEventListener('click', function() {
+            if (!originalFile) return;
+            
+            const quality = qualitySlider.value / 100;
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+                
+                // Convert to compressed format
+                const compressedDataURL = canvas.toDataURL('image/jpeg', quality);
+                compressorResult.src = compressedDataURL;
+                
+                // Calculate compressed size
+                const compressedSizeKB = (compressedDataURL.length * 0.75 / 1024).toFixed(2);
+                compressedSize.textContent = `Size: ${compressedSizeKB} KB`;
+                
+                // Enable download
+                downloadCompressed.style.display = 'block';
+                downloadCompressed.onclick = function() {
+                    const a = document.createElement('a');
+                    a.href = compressedDataURL;
+                    a.download = 'compressed-image.jpg';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                };
+            };
+            
+            img.src = URL.createObjectURL(originalFile);
+        });
+        
+        // Background Remover Logic (simulated)
+        const bgRemoverInput = document.getElementById('bg-remover-input');
+        const bgRemoverOriginal = document.getElementById('bg-remover-original');
+        const bgRemoverResult = document.getElementById('bg-remover-result');
+        const removeBgBtn = document.getElementById('remove-bg-btn');
+        const downloadBgRemoved = document.getElementById('download-bg-removed');
+        
+        bgRemoverInput.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    bgRemoverOriginal.src = e.target.result;
+                    document.getElementById('bg-remover-preview').style.display = 'flex';
+                    removeBgBtn.style.display = 'block';
+                    downloadBgRemoved.style.display = 'none';
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        removeBgBtn.addEventListener('click', function() {
+            // In a real application, this would call an AI background removal API
+            // For this demo, we'll simulate the process with a timeout
+            
+            removeBgBtn.textContent = 'Removing Background...';
+            removeBgBtn.disabled = true;
+            
+            setTimeout(() => {
+                // Create a canvas to simulate background removal
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = function() {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    
+                    // Get image data
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imageData.data;
+                    
+                    // Simple background removal simulation (removing light colors)
+                    for (let i = 0; i < data.length; i += 4) {
+                        const r = data[i];
+                        const g = data[i + 1];
+                        const b = data[i + 2];
+                        
+                        // If pixel is light (simplified background detection)
+                        if (r > 200 && g > 200 && b > 200) {
+                            data[i + 3] = 0; // Set alpha to 0 (transparent)
+                        }
+                    }
+                    
+                    ctx.putImageData(imageData, 0, 0);
+                    
+                    // Set the result image
+                    bgRemoverResult.src = canvas.toDataURL('image/png');
+                    
+                    // Enable download
+                    downloadBgRemoved.style.display = 'block';
+                    downloadBgRemoved.onclick = function() {
+                        const a = document.createElement('a');
+                        a.href = canvas.toDataURL('image/png');
+                        a.download = 'background-removed.png';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                    };
+                    
+                    removeBgBtn.textContent = 'Remove Background';
+                    removeBgBtn.disabled = false;
+                };
+                
+                img.src = bgRemoverOriginal.src;
+            }, 1500);
+        });
+        
+        // Text Extractor Logic (simulated)
+        const textExtractorInput = document.getElementById('text-extractor-input');
+        const textExtractorOriginal = document.getElementById('text-extractor-original');
+        const extractTextBtn = document.getElementById('extract-text-btn');
+        const copyTextBtn = document.getElementById('copy-text-btn');
+        const extractedText = document.getElementById('extracted-text');
+        
+        textExtractorInput.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    textExtractorOriginal.src = e.target.result;
+                    document.getElementById('text-extractor-preview').style.display = 'flex';
+                    extractTextBtn.style.display = 'block';
+                    copyTextBtn.style.display = 'none';
+                    extractedText.textContent = 'The extracted text will appear here...';
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        extractTextBtn.addEventListener('click', function() {
+            // In a real application, this would call an OCR API
+            // For this demo, we'll simulate the process with a timeout and sample text
+            
+            extractTextBtn.textContent = 'Extracting Text...';
+            extractTextBtn.disabled = true;
+            
+            setTimeout(() => {
+                // Sample extracted text (in a real app, this would come from OCR)
+                const sampleText = `Sample Extracted Text:
+
+This is a demonstration of text extraction from an image.
+
+In a real application, this text would be extracted using Optical Character Recognition (OCR) technology.
+
+The AI would analyze the image, detect text regions, and convert them into editable and searchable text.
+
+You can then copy this text and use it in any application.`;
+                
+                extractedText.textContent = sampleText;
+                copyTextBtn.style.display = 'block';
+                
+                extractTextBtn.textContent = 'Extract Text';
+                extractTextBtn.disabled = false;
+            }, 2000);
+        });
+        
+        copyTextBtn.addEventListener('click', function() {
+            const textToCopy = extractedText.textContent;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalText = copyTextBtn.textContent;
+                copyTextBtn.textContent = 'Text Copied!';
+                setTimeout(() => {
+                    copyTextBtn.textContent = originalText;
+                }, 2000);
+            });
+        });
+        
+        // Drag and drop functionality for all upload areas
+        const uploadAreas = document.querySelectorAll('.upload-area');
+        
+        uploadAreas.forEach(area => {
+            area.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.backgroundColor = '#f0f2ff';
+                this.style.borderColor = '#4a00e0';
+            });
+            
+            area.addEventListener('dragleave', function() {
+                this.style.backgroundColor = '#f8f9ff';
+                this.style.borderColor = '#8e2de2';
+            });
+            
+            area.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.backgroundColor = '#f8f9ff';
+                this.style.borderColor = '#8e2de2';
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    // Find the corresponding file input
+                    const toolId = this.id.split('-')[0];
+                    const fileInput = document.getElementById(`${toolId}-input`);
+                    
+                    if (fileInput) {
+                        fileInput.files = files;
+                        fileInput.dispatchEvent(new Event('change'));
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
